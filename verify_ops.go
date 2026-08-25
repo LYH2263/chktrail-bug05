@@ -22,6 +22,7 @@ func (t *Trail) VerifyChain(ctx context.Context) (VerifyReport, error) {
 		Entries: len(entries),
 	}
 	if !ok {
+		rep.OK = false
 		rep.BrokenAt = brk.AtSeq
 		rep.Message = brk.Message
 	}
@@ -31,6 +32,10 @@ func (t *Trail) VerifyChain(ctx context.Context) (VerifyReport, error) {
 		if len(segEntries) == 0 {
 			continue
 		}
+		// Per-segment diagnostics only: a non-leading segment's first entry
+		// legitimately points back at another segment's tail rather than
+		// genesis, so a segment-level "first prev not genesis" result is not a
+		// chain break. The global walk above is the authoritative OK signal.
 		subOK, _ := hashlink.VerifySequence(chain.ToViews(segEntries))
 		if subOK {
 			rep.SegmentsOK++

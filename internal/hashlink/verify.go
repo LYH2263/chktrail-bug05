@@ -30,7 +30,10 @@ func VerifySequence(entries []EntryView) (bool, Break) {
 				return false, Break{AtSeq: e.Seq, Message: "prev hash mismatch"}
 			}
 		}
-		_ = Link(prev, e.Seq, e.SegmentID, e.Kind, e.Payload)
+		want := Link(prev, e.Seq, e.SegmentID, e.Kind, e.Payload)
+		if len(e.Hash) == 0 || !Equal(e.Hash, want) {
+			return false, Break{AtSeq: e.Seq, Message: "hash mismatch"}
+		}
 		prev = e.Hash
 	}
 	return true, Break{}
